@@ -1,66 +1,161 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Dogesh Bhai Robot Control</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quadruped Robot Control</title>
+
   <style>
-    body{
-      margin:0;
-      font-family:Arial, sans-serif;
-      background:#0f172a;
-      color:#fff;
-      display:flex;
-      justify-content:center;
-      align-items:center;
-      height:100vh;
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+      position: relative;
     }
-    .box{
-      background:#020617;
-      padding:20px;
-      border-radius:15px;
-      width:300px;
-      text-align:center;
-      box-shadow:0 0 20px rgba(0,0,0,.5);
+
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(26, 32, 44, 0.85);
+      z-index: -1;
     }
-    h2{margin-bottom:15px;}
-    button{
-      width:100%;
-      padding:12px;
-      margin:8px 0;
-      font-size:16px;
-      border:none;
-      border-radius:10px;
-      cursor:pointer;
-      background:#2563eb;
-      color:white;
+
+    .container {
+      background: rgba(26, 32, 44, 0.95);
+      padding: 30px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+      border: 1px solid #4a5568;
+      backdrop-filter: blur(10px);
     }
-    button:hover{opacity:.9;}
+
+    h1 {
+      margin-bottom: 10px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #f7fafc;
+    }
+
+    p {
+      font-size: 14px;
+      color: #a0aec0;
+      margin-bottom: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    button {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+      background: #4a5568;
+      transition: all 0.25s ease;
+      box-shadow: 0 5px 15px rgba(74, 85, 104, 0.4);
+    }
+
+    button:hover {
+      background: #718096;
+      transform: translateY(-3px);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .action { background: #2d3748; }
+    .danger { background: #2d3748; }
+
+    .status {
+      margin-top: 25px;
+      font-size: 14px;
+      color: #a0aec0;
+      font-weight: 500;
+    }
+
+    .footer {
+      margin-top: 25px;
+      font-size: 12px;
+      color: #718096;
+    }
   </style>
 </head>
+
 <body>
+  <div class="container">
+    <h1>🤖 Quadruped Robot</h1>
+    <p>Cloud Control Panel • Firebase</p>
 
-<div class="box">
-  <h2>🤖 Dogesh Bhai Robot</h2>
+    <div class="grid">
+      <button class="action" onclick="sendCommand('a')">Stand</button>
+      <button onclick="sendCommand('c')">Sit</button>
+      <button class="danger" onclick="sendCommand('s')">Sleep</button>
+      <button onclick="sendCommand('h')">Hello</button>
+      <button class="action" onclick="sendCommand('w')">Walk</button>
+      <button onclick="sendCommand('z')">Shake</button>
+      <button onclick="sendCommand('l')">Turn Left</button>
+      <button onclick="sendCommand('r')">Turn Right</button>
+    </div>
 
-  <button onclick="send('stand')">Stand</button>
-  <button onclick="send('walk')">Walk</button>
-  <button onclick="send('sit')">Sit</button>
-  <button onclick="send('sleep')">Sleep</button>
-  <button onclick="send('hello')">Hello</button>
-</div>
+    <div class="status" id="status">Ready to command</div>
+    <div class="footer">Designed for ESP8266 • IoT Robot Control</div>
+  </div>
 
-<script>
-  const firebaseURL =
-  "https://dogesh-bhai-cf7cf-default-rtdb.firebaseio.com/command.json";
+  <script>
+    const firebaseURL = "https://dogesh-bhai-cf7cf-default-rtdb.firebaseio.com/command.json";
 
-  function send(cmd){
-    fetch(firebaseURL,{
-      method:"PUT",
-      body: JSON.stringify(cmd)
-    });
-  }
-</script>
+    function sendCommand(cmd) {
+      const statusElement = document.getElementById('status');
+      statusElement.textContent = 'Sending command...';
+      statusElement.style.color = '#ed8936';
 
+      fetch(firebaseURL, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(cmd)
+      })
+      .then(res => {
+        if (res.ok) {
+          statusElement.textContent = "Command Sent: " + cmd;
+          statusElement.style.color = '#48bb78';
+        } else {
+          throw new Error();
+        }
+      })
+      .catch(() => {
+        statusElement.textContent = "Firebase Error!";
+        statusElement.style.color = '#f56565';
+      })
+      .finally(() => {
+        setTimeout(() => {
+          statusElement.textContent = 'Ready to command';
+          statusElement.style.color = '#a0aec0';
+        }, 2500);
+      });
+    }
+  </script>
 </body>
 </html>
