@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dogesh Bhai Robot Control</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body{
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:#0f172a;
+      color:#fff;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+    }
+    .box{
+      background:#020617;
+      padding:20px;
+      border-radius:15px;
+      width:300px;
+      text-align:center;
+      box-shadow:0 0 20px rgba(0,0,0,.5);
+    }
+    h2{margin-bottom:15px;}
+    button{
+      width:100%;
+      padding:12px;
+      margin:8px 0;
+      font-size:16px;
+      border:none;
+      border-radius:10px;
+      cursor:pointer;
+      background:#2563eb;
+      color:white;
+    }
+    button:hover{opacity:.9;}
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>🤖 Dogesh Bhai Robot</h2>
+
+  <button onclick="send('stand')">Stand</button>
+  <button onclick="send('walk')">Walk</button>
+  <button onclick="send('sit')">Sit</button>
+  <button onclick="send('sleep')">Sleep</button>
+  <button onclick="send('hello')">Hello</button>
+</div>
+
+<script>
+  const firebaseURL =
+  "https://dogesh-bhai-cf7cf-default-rtdb.firebaseio.com/command.json";
+
+  function send(cmd){
+    fetch(firebaseURL,{
+      method:"PUT",
+      body: JSON.stringify(cmd)
+    });
+  }
+</script>
+
+</body>
+</html>
