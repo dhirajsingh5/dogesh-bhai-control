@@ -23,10 +23,7 @@
     body::before {
       content: '';
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       background: rgba(26, 32, 44, 0.85);
       z-index: -1;
     }
@@ -36,7 +33,7 @@
       padding: 30px;
       border-radius: 20px;
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       text-align: center;
       box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
       border: 1px solid #4a5568;
@@ -46,7 +43,6 @@
     h1 {
       margin-bottom: 10px;
       font-size: 26px;
-      font-weight: 700;
       color: #f7fafc;
     }
 
@@ -59,45 +55,34 @@
     .grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 15px;
-      margin-top: 20px;
+      gap: 12px;
     }
 
     button {
-      width: 100%;
-      padding: 16px;
+      padding: 14px;
       border: none;
       border-radius: 10px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: #e2e8f0;
       cursor: pointer;
-      background: #4a5568;
-      transition: all 0.25s ease;
-      box-shadow: 0 5px 15px rgba(74, 85, 104, 0.4);
+      background: #2d3748;
+      transition: 0.25s;
     }
 
     button:hover {
       background: #718096;
-      transform: translateY(-3px);
+      transform: translateY(-2px);
     }
-
-    button:active {
-      transform: scale(0.96);
-    }
-
-    .action { background: #2d3748; }
-    .danger { background: #2d3748; }
 
     .status {
-      margin-top: 25px;
+      margin-top: 20px;
       font-size: 14px;
       color: #a0aec0;
-      font-weight: 500;
     }
 
     .footer {
-      margin-top: 25px;
+      margin-top: 20px;
       font-size: 12px;
       color: #718096;
     }
@@ -110,14 +95,29 @@
     <p>Cloud Control Panel • Firebase</p>
 
     <div class="grid">
-      <button class="action" onclick="sendCommand('stand')">Stand</button>
+      <button onclick="sendCommand('stand')">Stand</button>
       <button onclick="sendCommand('sit')">Sit</button>
-      <button class="danger" onclick="sendCommand('sleep')">Sleep</button>
-      <button onclick="sendCommand('hello')">Hello</button>
-      <button class="action" onclick="sendCommand('walk')">Walk</button>
-      <button onclick="sendCommand('shake')">Shake</button>
+
+      <button onclick="sendCommand('sleep')">Sleep</button>
+      <button onclick="sendCommand('packing')">Packing</button>
+
+      <button onclick="sendCommand('walk')">Walk</button>
       <button onclick="sendCommand('left')">Turn Left</button>
+
       <button onclick="sendCommand('right')">Turn Right</button>
+      <button onclick="sendCommand('hello')">Hello</button>
+
+      <button onclick="sendCommand('shake')">Shake</button>
+      <button onclick="sendCommand('sithello')">Sit Hello</button>
+
+      <button onclick="sendCommand('pushup')">Push-Up</button>
+      <button onclick="sendCommand('onehandepushup')">1-Hand Push-Up</button>
+
+      <button onclick="sendCommand('twohandpushup')">2-Hand Push-Up</button>
+      <button onclick="sendCommand('strech')">Stretch</button>
+
+      <button onclick="sendCommand('flip')">Flip</button>
+      <button onclick="sendCommand('cry')">Cry</button>
     </div>
 
     <div class="status" id="status">Ready to command</div>
@@ -125,38 +125,28 @@
   </div>
 
   <script>
-    const firebaseURL = "https://dogesh-bhai-cf7cf-default-rtdb.firebaseio.com/command.json";
+    const firebaseURL =
+      "https://dogesh-bhai-cf7cf-default-rtdb.firebaseio.com/command.json";
 
     function sendCommand(cmd) {
-      const statusElement = document.getElementById('status');
-      statusElement.textContent = 'Sending command...';
-      statusElement.style.color = '#ed8936';
+      const s = document.getElementById("status");
+      s.textContent = "Sending: " + cmd;
 
       fetch(firebaseURL, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(cmd)
+        body: JSON.stringify(cmd),
       })
-      .then(res => {
-        if (res.ok) {
-          statusElement.textContent = "Command Sent: " + cmd;
-          statusElement.style.color = '#48bb78';
-        } else {
-          throw new Error();
-        }
-      })
-      .catch(() => {
-        statusElement.textContent = "Firebase Error!";
-        statusElement.style.color = '#f56565';
-      })
-      .finally(() => {
-        setTimeout(() => {
-          statusElement.textContent = 'Ready to command';
-          statusElement.style.color = '#a0aec0';
-        }, 2500);
-      });
+        .then(() => {
+          s.textContent = "Command Sent: " + cmd;
+        })
+        .catch(() => {
+          s.textContent = "Firebase Error!";
+        })
+        .finally(() => {
+          setTimeout(() => (s.textContent = "Ready to command"), 2000);
+        });
     }
   </script>
 </body>
 </html>
-
